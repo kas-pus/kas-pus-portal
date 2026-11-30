@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KAS PUS Portal</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./logo.png">
+  <link rel="apple-touch-icon" href="./logo.png">
+  <meta name="theme-color" content="#041267">
+  <style>
+    body {
+      margin: 0; height: 100vh; background: #041267; color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px;
+    }
+    img { width: 130px; height: 130px; border-radius: 28px; background: #fff; padding: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); margin-bottom: 20px; }
+    h1 { font-size: 20px; margin: 0 0 8px; }
+    p { font-size: 13px; color: #bfdbfe; margin: 0 0 24px; line-height: 1.5; }
+    .btn {
+      background: #2563eb; color: #fff; border: none; padding: 14px 28px;
+      border-radius: 14px; font-size: 15px; font-weight: bold; cursor: pointer; text-decoration: none; display: inline-block;
+    }
+    #installBtn { background: #10b981; margin-bottom: 12px; display: none; }
+  </style>
+</head>
+<body>
+  <img src="./logo.png" alt="KAS PUS">
+  <h1>KAS PUS Portal</h1>
+  <p id="statusMsg">부산지점 통합 포털로 연결 중입니다...</p>
+
+  <button id="installBtn" class="btn">📲 바탕화면에 앱 설치하기</button>
+  <a id="goBtn" href="https://script.google.com/a/macros/kas.co.kr/s/AKfycbxapknqve0aV6UNMM8ErDL6XFBp_Hxp1RmN-h-YaVKRAgvMRSv30P7zqZopRaYzL6-kHQ/exec" class="btn">포털 바로 열기</a>
+
+  <script>
+    const PORTAL_URL = "https://script.google.com/a/macros/kas.co.kr/s/AKfycbxapknqve0aV6UNMM8ErDL6XFBp_Hxp1RmN-h-YaVKRAgvMRSv30P7zqZopRaYzL6-kHQ/exec";
+    let deferredPrompt = null;
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+
+    // 앱 아이콘으로 실행한 경우(standalone) 즉시 포털로 이동
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+    if (isStandalone) {
+      window.location.replace(PORTAL_URL);
+    }
+
+    // 크롬 앱 설치 가능 시 초록색 설치 버튼 노출
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById('installBtn');
+      btn.style.display = 'inline-block';
+      document.getElementById('statusMsg').innerText = "아래 버튼을 눌러 홈 화면에 포털 앱을 설치하세요.";
+      btn.onclick = async () => {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+      };
+    });
+  </script>
+</body>
+</html>
