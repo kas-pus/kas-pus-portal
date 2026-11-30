@@ -3,8 +3,8 @@
   "short_name": "KAS PUS",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#041267",
-  "theme_color": "#041267",
+  "background_color": "#111827",
+  "theme_color": "#111827",
   "icons": [
     {
       "src": "./logo.png",
