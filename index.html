@@ -2,35 +2,99 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>KAS PUS Portal</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./logo.png">
   <link rel="apple-touch-icon" href="./logo.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#041267">
   <style>
-    body {
-      margin: 0; height: 100vh; background: #041267; color: #fff;
-      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%;
+      background-color: #041267; color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      overflow: hidden; text-align: center; padding: 24px;
     }
-    img { width: 130px; height: 130px; border-radius: 28px; background: #fff; padding: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); margin-bottom: 20px; }
-    h1 { font-size: 20px; margin: 0 0 8px; }
-    p { font-size: 13px; color: #bfdbfe; margin: 0 0 24px; line-height: 1.5; }
+
+    /* 로고 배지 (남색 배경과 자연스럽게 어우러지는 둥근 사각형) */
+    .logo-wrap {
+      width: 116px; height: 116px;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.12);
+      margin-bottom: 22px;
+      animation: fadeUp 0.5s ease-out;
+    }
+    .logo-wrap img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+
+    h1 {
+      font-size: 21px; font-weight: 700; letter-spacing: -0.3px;
+      margin-bottom: 6px; animation: fadeUp 0.6s ease-out;
+    }
+    .sub-title {
+      font-size: 13px; color: #93c5fd; margin-bottom: 28px;
+      animation: fadeUp 0.7s ease-out;
+    }
+
+    /* 앱 실행 시 로딩 스피너 영역 */
+    #splashLoader {
+      display: none; flex-direction: column; align-items: center; gap: 12px;
+      animation: fadeUp 0.8s ease-out;
+    }
+    .spinner {
+      width: 26px; height: 26px;
+      border: 2.5px solid rgba(255, 255, 255, 0.2);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+    }
+    .loading-text {
+      font-size: 12.5px; color: #bfdbfe; letter-spacing: 0.2px;
+    }
+
+    /* 브라우저 설치 안내 영역 */
+    #installArea {
+      display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; max-width: 280px;
+    }
     .btn {
-      background: #2563eb; color: #fff; border: none; padding: 14px 28px;
-      border-radius: 14px; font-size: 15px; font-weight: bold; cursor: pointer; text-decoration: none; display: inline-block;
+      width: 100%; background: #2563eb; color: #fff; border: none;
+      padding: 14px 20px; border-radius: 14px; font-size: 15px; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: block;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
     }
-    #installBtn { background: #10b981; margin-bottom: 12px; display: none; }
+    #installBtn { background: #10b981; box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35); display: none; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
   </style>
 </head>
 <body>
-  <img src="./logo.png" alt="KAS PUS">
+  <div class="logo-wrap">
+    <img src="./logo.png" alt="KAS PUS Portal">
+  </div>
   <h1>KAS PUS Portal</h1>
-  <p id="statusMsg">부산지점 통합 포털로 연결 중입니다...</p>
+  <div class="sub-title">한국공항 부산지점 통합 업무 포털</div>
 
-  <button id="installBtn" class="btn">📲 바탕화면에 앱 설치하기</button>
-  <a id="goBtn" href="https://script.google.com/a/macros/kas.co.kr/s/AKfycbxapknqve0aV6UNMM8ErDL6XFBp_Hxp1RmN-h-YaVKRAgvMRSv30P7zqZopRaYzL6-kHQ/exec" class="btn">포털 바로 열기</a>
+  <!-- 앱으로 실행 시 보이는 깔끔한 로딩 -->
+  <div id="splashLoader">
+    <div class="spinner"></div>
+    <div class="loading-text">포털 시스템을 불러오는 중입니다...</div>
+  </div>
+
+  <!-- 웹 브라우저로 처음 열었을 때 보이는 설치 버튼 -->
+  <div id="installArea">
+    <button id="installBtn" class="btn">📲 바탕화면에 앱 설치하기</button>
+    <a href="https://script.google.com/a/macros/kas.co.kr/s/AKfycbxapknqve0aV6UNMM8ErDL6XFBp_Hxp1RmN-h-YaVKRAgvMRSv30P7zqZopRaYzL6-kHQ/exec" class="btn">포털 바로 열기</a>
+  </div>
 
   <script>
     const PORTAL_URL = "https://script.google.com/a/macros/kas.co.kr/s/AKfycbxapknqve0aV6UNMM8ErDL6XFBp_Hxp1RmN-h-YaVKRAgvMRSv30P7zqZopRaYzL6-kHQ/exec";
@@ -40,19 +104,21 @@
       navigator.serviceWorker.register('./sw.js');
     }
 
-    // 앱 아이콘으로 실행한 경우(standalone) 즉시 포털로 이동
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
     if (isStandalone) {
-      window.location.replace(PORTAL_URL);
+      document.getElementById('installArea').style.display = 'none';
+      document.getElementById('splashLoader').style.display = 'flex';
+      setTimeout(() => {
+        window.location.replace(PORTAL_URL);
+      }, 900);
     }
 
-    // 크롬 앱 설치 가능 시 초록색 설치 버튼 노출
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
       const btn = document.getElementById('installBtn');
-      btn.style.display = 'inline-block';
-      document.getElementById('statusMsg').innerText = "아래 버튼을 눌러 홈 화면에 포털 앱을 설치하세요.";
+      btn.style.display = 'block';
       btn.onclick = async () => {
         deferredPrompt.prompt();
         await deferredPrompt.userChoice;
